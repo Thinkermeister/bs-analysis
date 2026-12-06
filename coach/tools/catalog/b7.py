@@ -1,0 +1,45 @@
+import sys; sys.path.insert(0, __import__('os').path.dirname(__file__))
+from common import *
+j=ss_with_map(); w=rd('swing'); b=rd('bl_scores'); h=rd('bl_history')
+s=j[(j.status=='RANKED')&(j.stars.between(2,7))&(j.fullCombo)].copy()
+s['res']=s.accuracy-np.poly1d(np.polyfit(s.stars,s.accuracy,2))(s.stars)
+s['t']=s.createdAt_day+s.createdAt_hour.fillna(0)/24; s['m']=s.date.dt.to_period('M')
+print('FC ranked SS n',len(s))
+print('== A080 月次 (★残差の中央値・件数) + BL月次')
+mm=s.groupby('m').agg(n=('res','size'),res=('res','median'),acc34=('accuracy',lambda x: np.nan)).drop(columns='acc34')
+mm=mm[mm.n>=10]; print(mm.round(2).to_string())
+bm=pd.read_csv('summary/bl_history_monthly.csv',encoding='utf-8-sig'); print(bm[['month','pp','rank','averageRankedAccuracy','totalPlayCount']].iloc[::3].to_string())
+print('== A179 実稼働量 (BL履歴の totalPlayCount 日次差分)')
+hh=h.sort_values('timestamp_day').drop_duplicates('timestamp_day',keep='last').set_index('timestamp_day')
+d=hh.totalPlayCount.diff().clip(lower=0); dd=pd.DataFrame({'plays':d}); dd['date']=day2date(dd.index); 
+mon=dd.groupby(dd.date.dt.to_period('M')).plays.sum(); print(mon[mon>0].astype(int).to_string())
+print('days observed',len(hh),'first',day2date(hh.index.min()),'days with plays',(d>0).sum())
+print('== A082 稼働量と上達: 月のプレイ数 vs 翌月の★残差の変化')
+x=pd.DataFrame({'plays':mon}).join(mm.res).dropna(); x['dres_next']=x.res.shift(-1)-x.res
+print(x.round(2).to_string()); print('corr plays vs next change',x[['plays','dres_next']].corr().iloc[0,1].round(3),'n',x.dres_next.notna().sum())
+print('== A081 ブランク明け')
+dates=np.sort(np.unique(np.r_[j.createdAt_day.values,b.timeset_day.values]))
+gaps=[(dates[i-1],dates[i],dates[i]-dates[i-1]) for i in range(1,len(dates)) if dates[i]-dates[i-1]>=21]
+for a0,a1,g in gaps:
+    pre=s[(s.createdAt_day>a0-60)&(s.createdAt_day<=a0)].res; post=s[(s.createdAt_day>=a1)&(s.createdAt_day<a1+14)].res; post2=s[(s.createdAt_day>=a1+14)&(s.createdAt_day<a1+60)].res
+    print(day2date([a0])[0].date(),'->',day2date([a1])[0].date(),'gap',int(g),'pre60',round(pre.median(),2),len(pre),'post14',round(post.median(),2),len(post),'post14-60',round(post2.median(),2),len(post2))
+print('== A083 自己ベスト更新 (BL)')
+bi=b[(b.status==3)&(b.impAccuracy!=0)].copy(); bi['imp']=bi.impAccuracy*100
+print('BL ranked with improvement',len(bi),'of',(b.status==3).sum()); print(bi.imp.describe().round(3))
+bi['sb']=np.floor(bi.stars).clip(1,8); print(bi.groupby('sb').imp.agg(['median','size']).round(3))
+print('impAccLeft vs Right median',bi.impAccLeft.median().round(3),bi.impAccRight.median().round(3))
+print('SS personalBest share',j.personalBest.mean().round(3),'hasHistory',j.hasHistory.mean().round(3))
+print('== A085 停滞の検出 (★残差の90日移動中央値)')
+s=s.sort_values('t'); r=s.set_index('date').res.rolling('90D').median(); q=r.resample('QE').last(); print(q.round(2).dropna().to_string())
+print('== A092 姿勢・立ち位置')
+p=w.merge(j[['scoreId','date','accuracy','stars','status']],on='scoreId'); p=p[p.averageHeight>0]
+print(p.groupby(p.date.dt.to_period('Q'))[['averageHeight','headX','headY','headZ']].median().round(3).to_string())
+pp=p.merge(s[['scoreId','res']],on='scoreId'); print('n',len(pp)); print(pp[['res','averageHeight','headX','headY','headZ']].corr().round(3)['res'])
+pp['zq']=pd.qcut(pp.headZ,4); print(pp.groupby('zq',observed=True).res.median().round(2))
+print('== A131 セッション')
+a=j[['scoreId','createdAt_day','createdAt_hour']].dropna().copy(); a['t']=a.createdAt_day*24+a.createdAt_hour; a=a.sort_values('t')
+a['new']=a.t.diff().fillna(99)>1.0; a['sess']=a.new.cumsum(); a['pos']=a.groupby('sess').cumcount()+1; a['slen']=a.groupby('sess').scoreId.transform('size')
+a['elapsed']=a.t-a.groupby('sess').t.transform('min')
+z=s.merge(a[['scoreId','pos','slen','elapsed']],on='scoreId'); print('sessions',a.sess.nunique(),'median len',a.groupby('sess').size().median())
+print(z.groupby(pd.cut(z.elapsed,[-.01,.25,.5,1,2,10]),observed=True).res.agg(['median','size']).round(2))
+print(z.groupby(pd.cut(z.slen,[0,1,3,6,12,100]),observed=True).res.agg(['median','size']).round(2))
