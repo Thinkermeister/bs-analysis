@@ -1,6 +1,6 @@
 # 95項目の仕分け一覧(2026-12-07 Claude)
 
-集計(2026-12-12 更新): 済 18、実行 64、新データ 7、閉じる 6(リプレイ待ちは 0)
+集計(2026-12-12 更新): 済 18、実行 68、新データ 4、閉じる 5(リプレイ待ちは 0)
 
 元: ai-common-source の台帳 v1.8(2026-09-08)。今回の方針: 既存データでできるものを束ねて実行し、数字・方法・限界を記録する(多重監査はしない)。
 
@@ -39,7 +39,7 @@
 | A043 | 遅れは設定由来か | DERIVE | 高 | 実行 | B2 | 決着 → [findings](../findings/2026-12-07_B2_hands_timing.md)。限定つき: 早い/遅いの向きはリプレイ(A141)で |
 | A050 | カット精度の分布形状 | DERIVE | 中〜高 | 実行 | B3 | 決着 → [findings](../findings/2026-12-07_B3_distribution_thresholds.md) |
 | A051 | 曲内の精度推移 | DERIVE | 高 | 実行 | B6 | 決着 → [findings](../findings/2026-12-07_B6_in_song.md) |
-| A052 | 再挑戦の分散 | LIMITED | 中 | 新データ | N | A155 待ち(取り口は確認済み、本人の操作待ち) |
+| A052 | 再挑戦の分散 | LIMITED | 中 | 実行 | N | 決着 → [findings](../findings/2026-12-12_new_data_items.md) 追記。同じ譜面のクリアの精度の標準偏差は ★3〜4 で 1.1%、★6+ で 2.0% |
 | A053 | streak と acc | READY | 中 | 実行 | B2 | 決着 → [findings](../findings/2026-12-07_B2_hands_timing.md) |
 | A054 | ★帯別の分散 | READY | 中 | 実行 | B3 | 決着 → [findings](../findings/2026-12-07_B3_distribution_thresholds.md) |
 | A060 | acc–★曲線 | CONFIRMED | — | 済 |  | GPT期に完了(台帳の記録どおり) |
@@ -55,7 +55,7 @@
 | A081 | ブランク明け回復 | DERIVE | 高 | 実行 | B7 | 決着 → [findings](../findings/2026-12-07_B7_timeline.md) |
 | A082 | 稼働量と上達 | DERIVE | 中 | 実行 | B7 | 決着 → [findings](../findings/2026-12-07_B7_timeline.md) |
 | A083 | 自己ベスト更新構造 | READY | 中〜高 | 実行 | B7 | 決着 → [findings](../findings/2026-12-07_B7_timeline.md) |
-| A084 | 同一譜面の習熟曲線 | LIMITED | 中 | 新データ | N | A155 待ち(取り口は確認済み、本人の操作待ち) |
+| A084 | 同一譜面の習熟曲線 | LIMITED | 中 | 実行 | N | 決着 → [findings](../findings/2026-12-12_new_data_items.md) 追記。1→2 回目のクリアで +1.1%、以降 1 回ごとに +0.1〜0.3% |
 | A085 | 停滞の検出 | DERIVE | 中 | 実行 | B7 | 決着 → [findings](../findings/2026-12-07_B7_timeline.md) |
 | A090 | HMD別性能差 | LIMITED | 中 | 閉じる |  | 検証済(失敗)。HMDはQuest 2のみでほぼ比較対象がない |
 | A091 | modバージョン履歴 | READY | 中 | 実行 | B1 | 決着 → [findings](../findings/2026-12-07_B1_spec_checks.md) |
@@ -63,7 +63,7 @@
 | A093 | saberHitOffset 分布 | READY | 中 | 実行 | B1 | 決着 → [findings](../findings/2026-12-07_B1_spec_checks.md) |
 | A094 | ポーズの分布 | READY | 低 | 実行 | B1 | 決着 → [findings](../findings/2026-12-07_B1_spec_checks.md) |
 | A100 | ミス・バッドカット条件 | DERIVE | 中 | 実行 | B4 | 決着 → [findings](../findings/2026-12-07_B4_grid.md) |
-| A101 | 生存バイアス見積もり | LIMITED | 中 | 閉じる |  | A155が無いと見積もれない。A155を取ったら再開 |
+| A101 | 生存バイアス見積もり | LIMITED | 中 | 実行 | N | 再開して決着 → [findings](../findings/2026-12-12_new_data_items.md) 追記。自己ベストはクリアの平均より 0.9〜2.0% 高い |
 | A102 | playstats 難所指標 | DERIVE | 中〜高 | 実行 | B6 | 決着 → [findings](../findings/2026-12-07_B6_in_song.md)。限定つき: 20譜面のみ |
 | A103 | 失速位置 vs 母集団難所 | DERIVE | 高 | 実行 | B6 | 決着 → [findings](../findings/2026-12-07_B6_in_song.md)。限定つき: 20譜面のみ |
 | A110 | 両サービス被覆率 | DERIVE | 中 | 済 |  | GPT期に完了(台帳の記録どおり) |
@@ -90,7 +90,7 @@
 | A152 | Steam移行ベンチマーク | NEW_DATA | 高 | 新データ | N | 記録では PC 期と Quest 単体期がブランクをはさんで分かれ、比べられない。本人のプレイが要る。[findings](../findings/2026-12-12_new_data_items.md) §3 |
 | A153 | Saber Tailor ABテスト | NEW_DATA | 中 | 閉じる |  | Saber Tailorは1.40.8で使えなくなった(changelog 11/25)。ABテストの前提が消えた |
 | A154 | JBSL 過去回データ | NEW_DATA | 中〜高 | 実行 | N | 決着 → [findings](../findings/2026-12-12_new_data_items.md) §1。JBSL-Web 公開ページから Div.4 の 43 回分 |
-| A155 | 全試行ログ | NEW_DATA | 中 | 新データ | N | BL が全試行を記録していることを確認(`/player/{id}/scoresstats`)。本人の公開設定かログインが要る。[findings](../findings/2026-12-12_new_data_items.md) §2 |
+| A155 | 全試行ログ | NEW_DATA | 中 | 実行 | N | 決着 → [findings](../findings/2026-12-12_new_data_items.md) 追記。BL の全 7,710 試行(本人が 12/12 に公開設定をオン) |
 | A156 | 主観記録 | NEW_DATA | 中〜高 | 新データ | N | 本人の記録待ち(11/18 に 4 項目で合意済み) |
 | A160 | プレイ前アドバイス特徴 | DERIVE | 中 | 実行 | B8 | 決着 → [findings](../findings/2026-12-07_B8_practice.md) |
 | A161 | プレイ後FB指標 | DERIVE | 中 | 実行 | B8 | 決着 → [findings](../findings/2026-12-07_B8_practice.md) |
