@@ -22,7 +22,10 @@
 | `replays_info.csv` | 記録 1 行。リプレイの info の全項目 + ノーツ数・good・bad・miss・bomb・壁に当たった回数(wallHits)・ポーズ回数・ポーズ時間の合計 |
 | `miss_breakdown.csv` | ミス・バッド・精度点 0 の区分別集計(下の「分析」) |
 | `download_log.json` / `failed.txt` / `parse_errors.txt` | 取得とパースの記録 |
-| `scripts/` | 取得・パース・検算・分割・集計のスクリプト(Python 標準ライブラリだけで動く) |
+| `scripts/` | 取得・パース・検算・分割・集計のスクリプト(取得〜集計の 5 本は Python 標準ライブラリだけ。2026-12-12 の分析は numpy・pandas を使う) |
+| `frames_summary.csv` | 記録 1 行。frames(頭・左手・右手、約 80 回/秒)から:頭の位置と揺れ、手の速さ・動く幅・頭からの距離(2026-12-12、3,482 件・失敗 0) |
+| `notes_motion.csv.gz` | ノーツ 1 行(採点ノーツの good・bad・miss)。scoreId と noteIdx(記録内の順番=notes 表の並び)でノーツ表とつながる。切った時の手と頭の位置、セイバーの向き、刃のどこで切ったか(bladeAlong)、直前の同じ手のノーツからの手の移動(swingPath)、直前 0.4 秒の手の最高速度 |
+| `results_20261212/` | 2026-12-12 の分析の表(外した向き・タイミング・交差・左右・遷移・密度・3 連パターン・同時分析・体の動き) |
 
 ## ノーツ表の列
 
@@ -59,6 +62,8 @@
 ## 分析
 
 - [`../findings/2026-12-11_replay_miss_patterns.md`](../findings/2026-12-11_replay_miss_patterns.md):ミス・バッドカット・精度点 0 がレーン・方向・並びで偏るか
+- [`../findings/2026-12-12_replay_finish.md`](../findings/2026-12-12_replay_finish.md):外した向き(符号つき)・早い/遅い・向きコードの対応・左右差・交差・体の動き・並び・同時分析
+- [`../findings/2026-12-12_new_data_items.md`](../findings/2026-12-12_new_data_items.md):新データ 11 項目(JBSL 過去回など)
 
 ## 作り直し方
 
@@ -68,4 +73,10 @@ python scripts/parse_bsor.py <作業フォルダ>/raw scores_index.csv <出力> 
 python scripts/validate_scores.py <出力>/notes.csv.gz <出力>/replays_info.csv
 python scripts/split_notes.py <出力>/notes.csv.gz scores_index.csv <このフォルダ>
 python scripts/analyze_misses.py <出力>/notes.csv.gz scores_index.csv miss_breakdown.csv
+# 2026-12-12 の分(numpy・pandas が要る)
+python scripts/parse_frames.py <作業フォルダ>/raw <出力> 14                      # frames_summary.csv・notes_motion.csv.gz
+python scripts/build_features.py <出力>/notes.csv.gz scores_index.csv <出力>/feat.pkl
+python scripts/analyze_offsets_timing.py <出力>/feat.pkl results_20261212
+python scripts/analyze_motion_sequence.py <出力>/feat.pkl notes_motion.csv.gz frames_summary.csv results_20261212
+python scripts/fetch_jbsl.py <作業フォルダ>/jbsl && python scripts/analyze_jbsl.py <作業フォルダ>/jbsl ../data/jbsl
 ```
